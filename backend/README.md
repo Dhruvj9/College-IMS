@@ -1,27 +1,39 @@
-# IMS Backend
+# IMS Backend - MySQL Version
 
-Internal Management System backend built with Node.js, Express.js, and MongoDB.
+Internal Management System backend built with Node.js, Express.js, and MySQL.
 
 ## Setup
 
-1. Install dependencies:
+1. Install MySQL and create database:
+```sql
+CREATE DATABASE ims;
+```
+
+2. Install dependencies:
 ```bash
 npm install
 ```
 
-2. Create `.env` file with:
+3. Create `.env` file with:
 ```
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/ims
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=ims
+DB_USER=root
+DB_PASSWORD=your_mysql_password
 JWT_SECRET=your_jwt_secret_key_here
 NODE_ENV=development
 ```
 
-3. Start MongoDB service
-
-4. Run the server:
+4. Run the server (will auto-create tables):
 ```bash
 npm run dev
+```
+
+5. Seed sample data:
+```bash
+npm run seed
 ```
 
 ## API Endpoints

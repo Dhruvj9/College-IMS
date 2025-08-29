@@ -1,12 +1,44 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/database');
 
-const assignmentSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  description: { type: String, required: true },
-  facultyId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  departmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Department', required: true },
-  dueDate: { type: Date, required: true },
-  status: { type: String, enum: ['pending', 'in-progress', 'completed'], default: 'pending' }
-}, { timestamps: true });
+const Assignment = sequelize.define('Assignment', {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
+  },
+  title: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  description: {
+    type: DataTypes.TEXT,
+    allowNull: false
+  },
+  facultyId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Users',
+      key: 'id'
+    }
+  },
+  departmentId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Departments',
+      key: 'id'
+    }
+  },
+  dueDate: {
+    type: DataTypes.DATE,
+    allowNull: false
+  },
+  status: {
+    type: DataTypes.ENUM('pending', 'in-progress', 'completed'),
+    defaultValue: 'pending'
+  }
+});
 
-module.exports = mongoose.model('Assignment', assignmentSchema);
+module.exports = Assignment;

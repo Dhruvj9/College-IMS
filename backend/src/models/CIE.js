@@ -1,15 +1,56 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/database');
 
-const cieSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  subject: { type: String, required: true },
-  facultyId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  departmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Department', required: true },
-  scheduledDate: { type: Date, required: true },
-  duration: { type: Number, required: true },
-  maxMarks: { type: Number, required: true },
-  venue: { type: String, required: true },
-  instructions: { type: String }
-}, { timestamps: true });
+const CIE = sequelize.define('CIE', {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
+  },
+  title: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  subject: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  facultyId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Users',
+      key: 'id'
+    }
+  },
+  departmentId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Departments',
+      key: 'id'
+    }
+  },
+  scheduledDate: {
+    type: DataTypes.DATE,
+    allowNull: false
+  },
+  duration: {
+    type: DataTypes.INTEGER,
+    allowNull: false
+  },
+  maxMarks: {
+    type: DataTypes.INTEGER,
+    allowNull: false
+  },
+  venue: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  instructions: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  }
+});
 
-module.exports = mongoose.model('CIE', cieSchema);
+module.exports = CIE;

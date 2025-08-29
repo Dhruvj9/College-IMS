@@ -34,20 +34,39 @@ const CIEScheduling: React.FC = () => {
     instructions: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Here you would normally submit to your backend
-    console.log('Creating new CIE:', newCIE);
-    setShowAddModal(false);
-    setNewCIE({
-      title: '',
-      subject: '',
-      scheduledDate: '',
-      duration: 60,
-      maxMarks: 25,
-      venue: '',
-      instructions: ''
-    });
+    try {
+      // Get user's department ID from departments list
+      const departments = await apiService.getDepartments();
+      const userDepartment = departments.find((dept: any) => dept.name === user?.department);
+      
+      const cieData = {
+        ...newCIE,
+        departmentId: userDepartment?.id || 1,
+        scheduledDate: new Date(newCIE.scheduledDate).toISOString()
+      };
+      
+      await apiService.createCIE(cieData);
+      
+      // Refresh CIEs list
+      const ciesData = await apiService.getCIEs();
+      setCies(ciesData.filter((cie: CIE) => cie.facultyId === user?.id));
+      
+      setShowAddModal(false);
+      setNewCIE({
+        title: '',
+        subject: '',
+        scheduledDate: '',
+        duration: 60,
+        maxMarks: 25,
+        venue: '',
+        instructions: ''
+      });
+    } catch (error) {
+      console.error('Error creating CIE:', error);
+      alert('Failed to schedule CIE. Please try again.');
+    }
   };
 
   return (

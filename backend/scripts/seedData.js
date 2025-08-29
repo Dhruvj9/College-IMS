@@ -1,46 +1,19 @@
 require('dotenv').config();
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
-
-const connectDB = async () => {
-  await mongoose.connect(process.env.MONGODB_URI);
-  console.log('MongoDB connected');
-};
-
-const userSchema = new mongoose.Schema({
-  email: { type: String, required: true, unique: true },
-  name: { type: String, required: true },
-  password: { type: String, required: true },
-  role: { type: String, enum: ['admin', 'hod', 'faculty', 'student'], required: true },
-  department: { type: String },
-  employeeId: { type: String },
-  studentId: { type: String },
-  isActive: { type: Boolean, default: true }
-}, { timestamps: true });
-
-const departmentSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  code: { type: String, required: true, unique: true },
-  hodId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
-}, { timestamps: true });
-
-const User = mongoose.model('User', userSchema);
-const Department = mongoose.model('Department', departmentSchema);
+const { connectDB } = require('../src/config/database');
+const { User, Department } = require('../src/models');
 
 const seedData = async () => {
   try {
     await connectDB();
     
-    await User.deleteMany({});
-    await Department.deleteMany({});
+    await User.destroy({ where: {} });
+    await Department.destroy({ where: {} });
     
-    const hashedPassword = await bcrypt.hash('password123', 12);
-    
-    const users = await User.insertMany([
+    const users = await User.bulkCreate([
       {
         email: 'admin@ims.edu',
         name: 'System Administrator',
-        password: hashedPassword,
+        password: 'password123',
         role: 'admin',
         employeeId: 'ADM001',
         isActive: true
@@ -48,7 +21,7 @@ const seedData = async () => {
       {
         email: 'hod.cs@ims.edu',
         name: 'Dr. Sarah Johnson',
-        password: hashedPassword,
+        password: 'password123',
         role: 'hod',
         department: 'Computer Science',
         employeeId: 'HOD001',
@@ -57,7 +30,7 @@ const seedData = async () => {
       {
         email: 'faculty.cs1@ims.edu',
         name: 'Prof. Emma Wilson',
-        password: hashedPassword,
+        password: 'password123',
         role: 'faculty',
         department: 'Computer Science',
         employeeId: 'FAC001',
@@ -66,7 +39,7 @@ const seedData = async () => {
       {
         email: 'student1@ims.edu',
         name: 'Alex Thompson',
-        password: hashedPassword,
+        password: 'password123',
         role: 'student',
         department: 'Computer Science',
         studentId: 'CS2024001',
@@ -74,13 +47,11 @@ const seedData = async () => {
       }
     ]);
     
-    await Department.insertMany([
-      {
-        name: 'Computer Science',
-        code: 'CS',
-        hodId: users[1]._id
-      }
-    ]);
+    await Department.create({
+      name: 'Computer Science',
+      code: 'CS',
+      hodId: users[1].id
+    });
     
     console.log('Sample data created successfully!');
     console.log('Login credentials:');

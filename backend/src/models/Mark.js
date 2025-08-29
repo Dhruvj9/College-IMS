@@ -1,25 +1,66 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/database');
 
-const markSchema = new mongoose.Schema({
-  studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  cieId: { type: mongoose.Schema.Types.ObjectId, ref: 'CIE', required: true },
-  marksObtained: { type: Number, required: true },
-  maxMarks: { type: Number, required: true },
-  percentage: { type: Number },
-  grade: { type: String },
-  enteredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  enteredAt: { type: Date, default: Date.now }
-}, { timestamps: true });
-
-markSchema.pre('save', function(next) {
-  this.percentage = (this.marksObtained / this.maxMarks) * 100;
-  if (this.percentage >= 90) this.grade = 'A+';
-  else if (this.percentage >= 80) this.grade = 'A';
-  else if (this.percentage >= 70) this.grade = 'B+';
-  else if (this.percentage >= 60) this.grade = 'B';
-  else if (this.percentage >= 50) this.grade = 'C';
-  else this.grade = 'F';
-  next();
+const Mark = sequelize.define('Mark', {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
+  },
+  studentId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Users',
+      key: 'id'
+    }
+  },
+  cieId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'CIEs',
+      key: 'id'
+    }
+  },
+  marksObtained: {
+    type: DataTypes.DECIMAL(5, 2),
+    allowNull: false
+  },
+  maxMarks: {
+    type: DataTypes.DECIMAL(5, 2),
+    allowNull: false
+  },
+  percentage: {
+    type: DataTypes.DECIMAL(5, 2),
+    allowNull: true
+  },
+  grade: {
+    type: DataTypes.STRING(2),
+    allowNull: true
+  },
+  enteredBy: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Users',
+      key: 'id'
+    }
+  },
+  enteredAt: {
+    type: DataTypes.DATE,
+    defaultValue: DataTypes.NOW
+  }
 });
 
-module.exports = mongoose.model('Mark', markSchema);
+Mark.beforeSave((mark) => {
+  mark.percentage = (mark.marksObtained / mark.maxMarks) * 100;
+  if (mark.percentage >= 90) mark.grade = 'A+';
+  else if (mark.percentage >= 80) mark.grade = 'A';
+  else if (mark.percentage >= 70) mark.grade = 'B+';
+  else if (mark.percentage >= 60) mark.grade = 'B';
+  else if (mark.percentage >= 50) mark.grade = 'C';
+  else mark.grade = 'F';
+});
+
+module.exports = Mark;

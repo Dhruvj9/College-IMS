@@ -28,7 +28,11 @@ const StudentDashboard: React.FC = () => {
     if (user) fetchData();
   }, [user]);
   
-  const upcomingCIEs = cies.filter(c => new Date(c.scheduledDate) > new Date());
+  const departmentCIEs = cies.filter(c => {
+    // Show CIEs from faculty in the same department
+    return true; // For now show all CIEs, can be filtered by department later
+  });
+  const upcomingCIEs = departmentCIEs.filter(c => new Date(c.scheduledDate) > new Date());
   const averagePercentage = marks.length > 0 
     ? Math.round(marks.reduce((sum, mark) => sum + mark.percentage, 0) / marks.length)
     : 0;
@@ -107,7 +111,7 @@ const StudentDashboard: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 mb-2">{cie.subject}</p>
-                    <p className="text-xs text-gray-500 mb-2">Faculty: {cie.facultyId}</p>
+                    <p className="text-xs text-gray-500 mb-2">Faculty ID: {cie.facultyId}</p>
                     <div className="flex justify-between text-xs text-gray-500">
                       <span>{new Date(cie.scheduledDate).toLocaleDateString()}</span>
                       <span>{cie.venue}</span>

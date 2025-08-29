@@ -54,6 +54,16 @@ class ApiService {
     return response.json();
   }
 
+  async createCIE(cieData: any) {
+    const response = await fetch(`${API_BASE_URL}/cies`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(cieData)
+    });
+    if (!response.ok) throw new Error('Failed to create CIE');
+    return response.json();
+  }
+
   async getMarks(studentId?: string, cieId?: string) {
     const endpoint = studentId 
       ? `${API_BASE_URL}/marks/student/${studentId}`

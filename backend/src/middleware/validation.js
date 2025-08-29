@@ -15,13 +15,13 @@ const userValidation = [
 const departmentValidation = [
   body('name').trim().isLength({ min: 2 }),
   body('code').trim().isLength({ min: 2 }),
-  body('hodId').isMongoId()
+  body('hodId').isInt({ min: 1 })
 ];
 
 const cieValidation = [
   body('title').trim().isLength({ min: 2 }),
   body('subject').trim().isLength({ min: 2 }),
-  body('departmentId').isMongoId(),
+  body('departmentId').isInt({ min: 1 }),
   body('scheduledDate').isISO8601(),
   body('duration').isInt({ min: 1 }),
   body('maxMarks').isInt({ min: 1 }),
@@ -29,8 +29,8 @@ const cieValidation = [
 ];
 
 const markValidation = [
-  body('studentId').isMongoId(),
-  body('cieId').isMongoId(),
+  body('studentId').isInt({ min: 1 }),
+  body('cieId').isInt({ min: 1 }),
   body('marksObtained').isNumeric(),
   body('maxMarks').isNumeric()
 ];
