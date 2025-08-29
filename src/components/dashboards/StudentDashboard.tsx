@@ -1,16 +1,36 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar, Award, BookOpen, Clock } from 'lucide-react';
-import { mockCIEs, mockMarks, mockUsers } from '../../data/mockData';
+import { apiService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { CIE, Mark } from '../../types';
 
 const StudentDashboard: React.FC = () => {
   const { user } = useAuth();
+  const [cies, setCies] = useState<CIE[]>([]);
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const [loading, setLoading] = useState(true);
   
-  const myMarks = mockMarks.filter(m => m.studentId === user?.id);
-  const upcomingCIEs = mockCIEs.filter(c => new Date(c.scheduledDate) > new Date());
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [ciesData, marksData] = await Promise.all([
+          apiService.getCIEs(),
+          user?.id ? apiService.getMarks(user.id) : Promise.resolve([])
+        ]);
+        setCies(ciesData);
+        setMarks(marksData);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (user) fetchData();
+  }, [user]);
   
-  const averagePercentage = myMarks.length > 0 
-    ? Math.round(myMarks.reduce((sum, mark) => sum + mark.percentage, 0) / myMarks.length)
+  const upcomingCIEs = cies.filter(c => new Date(c.scheduledDate) > new Date());
+  const averagePercentage = marks.length > 0 
+    ? Math.round(marks.reduce((sum, mark) => sum + mark.percentage, 0) / marks.length)
     : 0;
 
   const stats = [
@@ -22,7 +42,7 @@ const StudentDashboard: React.FC = () => {
     },
     {
       label: 'Completed CIEs',
-      value: myMarks.length.toString(),
+      value: marks.length.toString(),
       icon: Award,
       color: 'bg-green-500'
     },
@@ -71,9 +91,13 @@ const StudentDashboard: React.FC = () => {
             <h3 className="text-lg font-semibold text-gray-900">Upcoming Exams</h3>
           </div>
           <div className="p-6">
+            {loading ? (
+              <div className="flex justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              </div>
+            ) : (
             <div className="space-y-4">
               {upcomingCIEs.map((cie) => {
-                const faculty = mockUsers.find(u => u.id === cie.facultyId);
                 return (
                   <div key={cie.id} className="p-4 bg-blue-50 rounded-lg border border-blue-200">
                     <div className="flex justify-between items-start mb-2">
@@ -83,7 +107,7 @@ const StudentDashboard: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 mb-2">{cie.subject}</p>
-                    <p className="text-xs text-gray-500 mb-2">Faculty: {faculty?.name}</p>
+                    <p className="text-xs text-gray-500 mb-2">Faculty: {cie.facultyId}</p>
                     <div className="flex justify-between text-xs text-gray-500">
                       <span>{new Date(cie.scheduledDate).toLocaleDateString()}</span>
                       <span>{cie.venue}</span>
@@ -96,6 +120,7 @@ const StudentDashboard: React.FC = () => {
                 <p className="text-gray-500 text-center py-4">No upcoming exams</p>
               )}
             </div>
+            )}
           </div>
         </div>
 
@@ -106,9 +131,8 @@ const StudentDashboard: React.FC = () => {
           </div>
           <div className="p-6">
             <div className="space-y-4">
-              {myMarks.map((mark) => {
-                const cie = mockCIEs.find(c => c.id === mark.cieId);
-                const faculty = mockUsers.find(u => u.id === mark.enteredBy);
+              {marks.map((mark) => {
+                const cie = cies.find(c => c.id === mark.cieId);
                 return (
                   <div key={mark.id} className="p-4 bg-green-50 rounded-lg border border-green-200">
                     <div className="flex justify-between items-start mb-2">
@@ -126,12 +150,12 @@ const StudentDashboard: React.FC = () => {
                     <div className="flex justify-between text-xs text-gray-500">
                       <span>Score: {mark.marksObtained}/{mark.maxMarks}</span>
                       <span>{mark.percentage}%</span>
-                      <span>By: {faculty?.name}</span>
+                      <span>By: {mark.enteredBy}</span>
                     </div>
                   </div>
                 );
               })}
-              {myMarks.length === 0 && (
+              {marks.length === 0 && (
                 <p className="text-gray-500 text-center py-4">No results available</p>
               )}
             </div>

@@ -1,17 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Save, Edit, CheckCircle } from 'lucide-react';
-import { mockCIEs, mockUsers, mockMarks } from '../../data/mockData';
+import { apiService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { CIE, User, Mark } from '../../types';
 
 const MarksEntry: React.FC = () => {
   const { user } = useAuth();
+  const [cies, setCies] = useState<CIE[]>([]);
+  const [students, setStudents] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedCIE, setSelectedCIE] = useState<string>('');
   const [marks, setMarks] = useState<Record<string, number>>({});
   
-  const myCIEs = mockCIEs.filter(cie => cie.facultyId === user?.id);
-  const students = mockUsers.filter(u => u.role === 'student' && u.department === user?.department);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [ciesData, usersData] = await Promise.all([
+          apiService.getCIEs(),
+          apiService.getUsers()
+        ]);
+        setCies(ciesData.filter((cie: CIE) => cie.facultyId === user?.id));
+        setStudents(usersData.filter((u: User) => u.role === 'student' && u.department === user?.department));
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (user) fetchData();
+  }, [user]);
   
-  const selectedCIEData = myCIEs.find(cie => cie.id === selectedCIE);
+  const selectedCIEData = cies.find(cie => cie.id === selectedCIE);
 
   const getGrade = (percentage: number): string => {
     if (percentage >= 90) return 'A+';
@@ -54,7 +73,7 @@ const MarksEntry: React.FC = () => {
           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option value="">Choose a CIE...</option>
-          {myCIEs.map((cie) => (
+          {cies.map((cie) => (
             <option key={cie.id} value={cie.id}>
               {cie.title} - {cie.subject} ({new Date(cie.scheduledDate).toLocaleDateString()})
             </option>
@@ -123,7 +142,7 @@ const MarksEntry: React.FC = () => {
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {students.map((student) => {
-                    const existingMark = mockMarks.find(m => m.studentId === student.id && m.cieId === selectedCIE);
+                    const existingMark = null; // Will be fetched from API when needed
                     const currentMark = marks[student.id] ?? existingMark?.marksObtained ?? 0;
                     const percentage = selectedCIEData ? Math.round((currentMark / selectedCIEData.maxMarks) * 100) : 0;
                     const grade = getGrade(percentage);

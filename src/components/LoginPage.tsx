@@ -18,12 +18,7 @@ const LoginPage: React.FC = () => {
     }
   };
 
-  const demoCredentials = [
-    { role: 'Admin', email: 'admin@ims.edu', password: 'password123' },
-    { role: 'HOD', email: 'hod.cs@ims.edu', password: 'password123' },
-    { role: 'Faculty', email: 'faculty.cs1@ims.edu', password: 'password123' },
-    { role: 'Student', email: 'student1@ims.edu', password: 'password123' }
-  ];
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
@@ -131,17 +126,29 @@ const LoginPage: React.FC = () => {
             <div className="mt-8 p-4 bg-gray-50 rounded-lg">
               <h3 className="text-sm font-medium text-gray-900 mb-3">Demo Credentials:</h3>
               <div className="grid gap-2 text-xs">
-                {demoCredentials.map((cred, index) => (
-                  <div key={index} className="flex justify-between items-center">
-                    <span className="font-medium text-gray-700">{cred.role}:</span>
-                    <span className="text-gray-600">{cred.email}</span>
-                  </div>
-                ))}
+                <div className="flex justify-between items-center">
+                  <span className="font-medium text-gray-700">Admin:</span>
+                  <span className="text-gray-600">admin@ims.edu</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="font-medium text-gray-700">HOD:</span>
+                  <span className="text-gray-600">hod.cs@ims.edu</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="font-medium text-gray-700">Faculty:</span>
+                  <span className="text-gray-600">faculty.cs1@ims.edu</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="font-medium text-gray-700">Student:</span>
+                  <span className="text-gray-600">student1@ims.edu</span>
+                </div>
                 <div className="mt-2 pt-2 border-t border-gray-200">
                   <span className="text-gray-600">Password for all: <strong>password123</strong></span>
                 </div>
               </div>
             </div>
+
+
           </div>
         </div>
       </div>

@@ -1,13 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, Calendar, Clock, MapPin, FileText } from 'lucide-react';
-import { mockCIEs, mockUsers } from '../../data/mockData';
+import { apiService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { CIE } from '../../types';
 
 const CIEScheduling: React.FC = () => {
   const { user } = useAuth();
+  const [cies, setCies] = useState<CIE[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   
-  const myCIEs = mockCIEs.filter(cie => cie.facultyId === user?.id);
+  useEffect(() => {
+    const fetchCIEs = async () => {
+      try {
+        const ciesData = await apiService.getCIEs();
+        setCies(ciesData.filter((cie: CIE) => cie.facultyId === user?.id));
+      } catch (error) {
+        console.error('Error fetching CIEs:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (user) fetchCIEs();
+  }, [user]);
 
   const [newCIE, setNewCIE] = useState({
     title: '',
@@ -53,7 +68,16 @@ const CIEScheduling: React.FC = () => {
 
       {/* CIEs Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {myCIEs.map((cie) => {
+        {loading ? (
+          <div className="col-span-full flex justify-center py-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          </div>
+        ) : cies.length === 0 ? (
+          <div className="col-span-full text-center py-8 text-gray-500">
+            No CIEs scheduled yet
+          </div>
+        ) : (
+          cies.map((cie) => {
           const isUpcoming = new Date(cie.scheduledDate) > new Date();
           return (
             <div key={cie.id} className={`bg-white rounded-xl shadow-sm border-2 ${isUpcoming ? 'border-blue-200' : 'border-gray-200'} p-6 hover:shadow-md transition-all duration-200`}>
@@ -94,7 +118,8 @@ const CIEScheduling: React.FC = () => {
               )}
             </div>
           );
-        })}
+          })
+        )}
       </div>
 
       {/* Add CIE Modal */}

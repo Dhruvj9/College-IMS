@@ -1,12 +1,35 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Users, Building2, TrendingUp, Activity } from 'lucide-react';
-import { mockUsers, mockDepartments } from '../../data/mockData';
+import { apiService } from '../../services/api';
+import { User, Department } from '../../types';
 
 const AdminDashboard: React.FC = () => {
-  const totalUsers = mockUsers.length;
-  const activeUsers = mockUsers.filter(u => u.isActive).length;
-  const totalDepartments = mockDepartments.length;
-  const facultyCount = mockUsers.filter(u => u.role === 'faculty').length;
+  const [users, setUsers] = useState<User[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [usersData, departmentsData] = await Promise.all([
+          apiService.getUsers(),
+          apiService.getDepartments()
+        ]);
+        setUsers(usersData);
+        setDepartments(departmentsData);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const totalUsers = users.length;
+  const activeUsers = users.filter(u => u.isActive).length;
+  const totalDepartments = departments.length;
+  const facultyCount = users.filter(u => u.role === 'faculty').length;
 
   const stats = [
     {
@@ -75,8 +98,13 @@ const AdminDashboard: React.FC = () => {
           <h3 className="text-lg font-semibold text-gray-900">Recent Users</h3>
         </div>
         <div className="p-6">
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            </div>
+          ) : (
           <div className="space-y-4">
-            {mockUsers.slice(0, 5).map((user) => (
+            {users.slice(0, 5).map((user) => (
               <div key={user.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                 <div className="flex items-center space-x-4">
                   <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -101,6 +129,7 @@ const AdminDashboard: React.FC = () => {
               </div>
             ))}
           </div>
+          )}
         </div>
       </div>
     </div>

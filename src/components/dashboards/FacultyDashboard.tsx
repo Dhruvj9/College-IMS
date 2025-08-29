@@ -1,21 +1,34 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar, BookOpen, Users, Award } from 'lucide-react';
-import { mockCIEs, mockMarks, mockUsers } from '../../data/mockData';
+import { apiService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { CIE, Mark } from '../../types';
 
 const FacultyDashboard: React.FC = () => {
   const { user } = useAuth();
+  const [cies, setCies] = useState<CIE[]>([]);
+  const [loading, setLoading] = useState(true);
   
-  const myCIEs = mockCIEs.filter(c => c.facultyId === user?.id);
-  const myMarksEntered = mockMarks.filter(m => m.enteredBy === user?.id);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const ciesData = await apiService.getCIEs();
+        setCies(ciesData.filter((c: CIE) => c.facultyId === user?.id));
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (user) fetchData();
+  }, [user]);
   
-  const upcomingCIEs = myCIEs.filter(c => new Date(c.scheduledDate) > new Date());
-  const studentsEvaluated = new Set(myMarksEntered.map(m => m.studentId)).size;
+  const upcomingCIEs = cies.filter(c => new Date(c.scheduledDate) > new Date());
 
   const stats = [
     {
       label: 'Scheduled CIEs',
-      value: myCIEs.length.toString(),
+      value: cies.length.toString(),
       icon: Calendar,
       color: 'bg-blue-500'
     },
@@ -26,14 +39,14 @@ const FacultyDashboard: React.FC = () => {
       color: 'bg-green-500'
     },
     {
-      label: 'Students Evaluated',
-      value: studentsEvaluated.toString(),
+      label: 'Total Subjects',
+      value: new Set(cies.map(c => c.subject)).size.toString(),
       icon: Users,
       color: 'bg-purple-500'
     },
     {
-      label: 'Average Grade',
-      value: 'B+',
+      label: 'This Month',
+      value: cies.filter(c => new Date(c.scheduledDate).getMonth() === new Date().getMonth()).length.toString(),
       icon: Award,
       color: 'bg-amber-500'
     }
@@ -70,6 +83,11 @@ const FacultyDashboard: React.FC = () => {
             <h3 className="text-lg font-semibold text-gray-900">Upcoming CIEs</h3>
           </div>
           <div className="p-6">
+            {loading ? (
+              <div className="flex justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              </div>
+            ) : (
             <div className="space-y-4">
               {upcomingCIEs.map((cie) => (
                 <div key={cie.id} className="p-4 bg-blue-50 rounded-lg border border-blue-200">
@@ -91,6 +109,7 @@ const FacultyDashboard: React.FC = () => {
                 <p className="text-gray-500 text-center py-4">No upcoming CIEs scheduled</p>
               )}
             </div>
+            )}
           </div>
         </div>
 

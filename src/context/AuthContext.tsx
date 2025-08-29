@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, AuthContextType } from '../types';
-import { mockUsers } from '../data/mockData';
+import { apiService } from '../services/api';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -13,9 +13,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check for stored user session
     const storedUser = localStorage.getItem('imsUser');
-    if (storedUser) {
+    const storedToken = localStorage.getItem('imsToken');
+    
+    if (storedUser && storedToken) {
       setUser(JSON.parse(storedUser));
     }
     setLoading(false);
@@ -24,26 +25,31 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string): Promise<boolean> => {
     setLoading(true);
     
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Check credentials against mock data
-    const foundUser = mockUsers.find(u => u.email === email);
-    
-    if (foundUser && password === 'password123') {
-      setUser(foundUser);
-      localStorage.setItem('imsUser', JSON.stringify(foundUser));
+    try {
+      const response = await apiService.login(email, password);
+      const { token, user } = response;
+      
+      localStorage.setItem('imsToken', token);
+      localStorage.setItem('imsUser', JSON.stringify(user));
+      setUser(user);
       setLoading(false);
       return true;
+    } catch (error) {
+      setLoading(false);
+      return false;
     }
-    
-    setLoading(false);
-    return false;
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('imsUser');
+  const logout = async () => {
+    try {
+      await apiService.logout();
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      setUser(null);
+      localStorage.removeItem('imsUser');
+      localStorage.removeItem('imsToken');
+    }
   };
 
   return (
