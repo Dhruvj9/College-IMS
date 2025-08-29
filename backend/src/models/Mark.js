@@ -53,7 +53,7 @@ const Mark = sequelize.define('Mark', {
   }
 }, {
   hooks: {
-    beforeSave: (mark) => {
+    beforeCreate: (mark) => {
       mark.percentage = (mark.marksObtained / mark.maxMarks) * 100;
       
       // Calculate grade based on percentage
@@ -64,6 +64,20 @@ const Mark = sequelize.define('Mark', {
       else if (mark.percentage >= 50) mark.grade = 'C';
       else if (mark.percentage >= 40) mark.grade = 'D';
       else mark.grade = 'F';
+    },
+    beforeUpdate: (mark) => {
+      if (mark.changed('marksObtained') || mark.changed('maxMarks')) {
+        mark.percentage = (mark.marksObtained / mark.maxMarks) * 100;
+        
+        // Calculate grade based on percentage
+        if (mark.percentage >= 90) mark.grade = 'A+';
+        else if (mark.percentage >= 80) mark.grade = 'A';
+        else if (mark.percentage >= 70) mark.grade = 'B+';
+        else if (mark.percentage >= 60) mark.grade = 'B';
+        else if (mark.percentage >= 50) mark.grade = 'C';
+        else if (mark.percentage >= 40) mark.grade = 'D';
+        else mark.grade = 'F';
+      }
     }
   }
 });

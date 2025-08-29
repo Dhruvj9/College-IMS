@@ -10,9 +10,8 @@ const { validateDepartment } = require('../middleware/validation');
 
 const router = express.Router();
 
-router.use(authenticate);
-
-router.get('/', getDepartments);
+router.get('/', getDepartments); // Public endpoint for dropdown
+router.use(authenticate); // Protect routes below
 router.post('/', authorize('admin'), validateDepartment, createDepartment);
 router.put('/:id', authorize('admin'), validateDepartment, updateDepartment);
 router.delete('/:id', authorize('admin'), deleteDepartment);

@@ -122,6 +122,8 @@ const migrate = async () => {
       cieId: cie1.id,
       marksObtained: 42,
       maxMarks: 50,
+      percentage: 84,
+      grade: 'A',
       enteredBy: faculty1.id
     });
     
@@ -130,6 +132,8 @@ const migrate = async () => {
       cieId: cie1.id,
       marksObtained: 38,
       maxMarks: 50,
+      percentage: 76,
+      grade: 'B+',
       enteredBy: faculty1.id
     });
     console.log('Sample marks created!');

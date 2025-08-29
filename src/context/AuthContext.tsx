@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, AuthContextType } from '../types';
-import { mockUsers } from '../data/mockData';
+import { apiService } from '../services/api';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -13,10 +13,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check for stored user session
+    // Check for stored user session and token
     const storedUser = localStorage.getItem('imsUser');
-    if (storedUser) {
+    const token = localStorage.getItem('token');
+    
+    if (storedUser && token) {
       setUser(JSON.parse(storedUser));
+    } else {
+      // Clear any partial data
+      localStorage.removeItem('imsUser');
+      localStorage.removeItem('token');
     }
     setLoading(false);
   }, []);
@@ -24,26 +30,23 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string): Promise<boolean> => {
     setLoading(true);
     
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Check credentials against mock data
-    const foundUser = mockUsers.find(u => u.email === email);
-    
-    if (foundUser && password === 'password123') {
-      setUser(foundUser);
-      localStorage.setItem('imsUser', JSON.stringify(foundUser));
+    try {
+      const response = await apiService.login(email, password);
+      setUser(response.user);
+      localStorage.setItem('imsUser', JSON.stringify(response.user));
       setLoading(false);
       return true;
+    } catch (error) {
+      console.error('Login failed:', error);
+      setLoading(false);
+      return false;
     }
-    
-    setLoading(false);
-    return false;
   };
 
   const logout = () => {
     setUser(null);
     localStorage.removeItem('imsUser');
+    localStorage.removeItem('token');
   };
 
   return (

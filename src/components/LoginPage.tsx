@@ -19,10 +19,10 @@ const LoginPage: React.FC = () => {
   };
 
   const demoCredentials = [
-    { role: 'Admin', email: 'admin@ims.edu', password: 'password123' },
-    { role: 'HOD', email: 'hod.cs@ims.edu', password: 'password123' },
-    { role: 'Faculty', email: 'faculty.cs1@ims.edu', password: 'password123' },
-    { role: 'Student', email: 'student1@ims.edu', password: 'password123' }
+    { role: 'Admin', email: 'admin@ims.edu', password: 'admin123' },
+    { role: 'HOD', email: 'hod.cs@ims.edu', password: 'hod123' },
+    { role: 'Faculty', email: 'faculty.cs1@ims.edu', password: 'faculty123' },
+    { role: 'Student', email: 'student1@ims.edu', password: 'student123' }
   ];
 
   return (
@@ -138,7 +138,7 @@ const LoginPage: React.FC = () => {
                   </div>
                 ))}
                 <div className="mt-2 pt-2 border-t border-gray-200">
-                  <span className="text-gray-600">Password for all: <strong>password123</strong></span>
+                  <span className="text-gray-600">Passwords: <strong>admin123, hod123, faculty123, student123</strong></span>
                 </div>
               </div>
             </div>

@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, Calendar, Clock, MapPin, FileText } from 'lucide-react';
-import { mockCIEs, mockUsers } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
+import { apiService } from '../../services/api';
+import { CIE, Department } from '../../types';
 
 const CIEScheduling: React.FC = () => {
   const { user } = useAuth();
   const [showAddModal, setShowAddModal] = useState(false);
-  
-  const myCIEs = mockCIEs.filter(cie => cie.facultyId === user?.id);
+  const [cies, setCies] = useState<CIE[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [newCIE, setNewCIE] = useState({
     title: '',
     subject: '',
+    departmentId: '',
     scheduledDate: '',
     duration: 60,
     maxMarks: 25,
@@ -19,21 +22,76 @@ const CIEScheduling: React.FC = () => {
     instructions: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Here you would normally submit to your backend
-    console.log('Creating new CIE:', newCIE);
-    setShowAddModal(false);
-    setNewCIE({
-      title: '',
-      subject: '',
-      scheduledDate: '',
-      duration: 60,
-      maxMarks: 25,
-      venue: '',
-      instructions: ''
-    });
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      console.log('Fetching data...');
+      
+      // Always fetch departments (public endpoint)
+      const departmentsResponse = await apiService.getDepartments();
+      console.log('Departments response:', departmentsResponse);
+      setDepartments(departmentsResponse.departments || []);
+      
+      // Only fetch CIEs if user is authenticated
+      const token = localStorage.getItem('token');
+      if (token) {
+        const ciesResponse = await apiService.getCIEs();
+        console.log('CIEs response:', ciesResponse);
+        setCies(ciesResponse.cies || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch data:', error);
+      // Fallback to mock departments if API fails
+      setDepartments([
+        { id: '1', name: 'Computer Science', code: 'CS', hodId: '2', createdAt: '2024-01-01' },
+        { id: '2', name: 'Mechanical Engineering', code: 'ME', hodId: '3', createdAt: '2024-01-01' }
+      ]);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const cieData = {
+        ...newCIE,
+        scheduledDate: new Date(newCIE.scheduledDate).toISOString()
+      };
+      
+      await apiService.createCIE(cieData);
+      await fetchData(); // Refresh the list
+      setShowAddModal(false);
+      setNewCIE({
+        title: '',
+        subject: '',
+        departmentId: '',
+        scheduledDate: '',
+        duration: 60,
+        maxMarks: 25,
+        venue: '',
+        instructions: ''
+      });
+    } catch (error) {
+      console.error('Failed to create CIE:', error);
+      alert('Failed to create CIE. Please try again.');
+    }
+  };
+
+  // Show login prompt if not authenticated
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Authentication Required</h2>
+          <p className="text-gray-600">Please log in to access CIE scheduling.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -52,8 +110,13 @@ const CIEScheduling: React.FC = () => {
       </div>
 
       {/* CIEs Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {myCIEs.map((cie) => {
+      {loading ? (
+        <div className="flex justify-center items-center h-64">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {cies.map((cie) => {
           const isUpcoming = new Date(cie.scheduledDate) > new Date();
           return (
             <div key={cie.id} className={`bg-white rounded-xl shadow-sm border-2 ${isUpcoming ? 'border-blue-200' : 'border-gray-200'} p-6 hover:shadow-md transition-all duration-200`}>
@@ -93,9 +156,9 @@ const CIEScheduling: React.FC = () => {
                 </div>
               )}
             </div>
-          );
-        })}
-      </div>
+          );})}
+        </div>
+      )}
 
       {/* Add CIE Modal */}
       {showAddModal && (
@@ -128,6 +191,24 @@ const CIEScheduling: React.FC = () => {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   placeholder="e.g., Database Management Systems"
                 />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
+                <select
+                  required
+                  value={newCIE.departmentId}
+                  onChange={(e) => setNewCIE({...newCIE, departmentId: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="">Select Department ({departments.length} available)</option>
+                  {departments.map((dept) => (
+                    <option key={dept.id} value={dept.id}>{dept.name}</option>
+                  ))}
+                </select>
+                {departments.length === 0 && (
+                  <p className="text-sm text-red-600 mt-1">No departments loaded. Check console for errors.</p>
+                )}
               </div>
               
               <div>
